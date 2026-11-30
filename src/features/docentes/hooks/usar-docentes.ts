@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { crearClienteNavegador } from "@/lib/supabase/cliente";
 import {
@@ -9,13 +10,14 @@ import {
   desactivarDocente,
   listarDocentes
 } from "@/features/docentes/services/docente-service";
+import type { OpcionesListado } from "@/lib/utilidades/crud-service";
 
-export function usarDocentes() {
-  const supabase = crearClienteNavegador();
+export function usarDocentes(opciones: OpcionesListado = {}) {
+  const supabase = useMemo(() => crearClienteNavegador(), []);
 
   const consulta = useQuery({
-    queryKey: ["docentes"],
-    queryFn: () => listarDocentes(supabase),
+    queryKey: ["docentes", opciones],
+    queryFn: () => listarDocentes(supabase, opciones),
     retry: 1
   });
 

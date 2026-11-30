@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   actualizarRegistro,
   crearRegistro,
-  listarRegistros
+  listarRegistros,
+  type OpcionesListado
 } from "@/lib/utilidades/crud-service";
 import { subirArchivo } from "@/features/archivos/services/archivo-service";
 import type { DocenteRegistro } from "@/features/docentes/types/docente-types";
@@ -64,11 +65,15 @@ async function prepararValoresDocente(
   return { datos: datosDocente, error: null };
 }
 
-export function listarDocentes(cliente: SupabaseClient<BaseDatos>) {
+export function listarDocentes(
+  cliente: SupabaseClient<BaseDatos>,
+  opciones: OpcionesListado = {}
+) {
   return listarRegistros<DocenteRegistro>(cliente, "docentes", {
     columnas: "*, usuarios(*)",
     ordenarPor: "creado_en",
-    ascendente: false
+    ascendente: false,
+    ...opciones
   });
 }
 

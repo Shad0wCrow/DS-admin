@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
 import { useEffect } from "react";
-import { type Resolver, useForm } from "react-hook-form";
+import { type Resolver, useForm, type UseFormReturn } from "react-hook-form";
 import type { ZodType } from "zod";
 import { Boton } from "@/components/ui/boton";
 import { AreaTexto, Campo, Selector } from "@/components/ui/campo";
@@ -36,6 +36,7 @@ type FormularioEntidadProps = {
   textoBoton?: string;
   enviando?: boolean;
   onSubmit: (valores: Record<string, unknown>) => Promise<void> | void;
+  renderExtra?: (formulario: UseFormReturn<Record<string, unknown>>) => React.ReactNode;
 };
 
 export function FormularioEntidad({
@@ -44,17 +45,19 @@ export function FormularioEntidad({
   valoresIniciales,
   textoBoton = "Guardar",
   enviando = false,
-  onSubmit
+  onSubmit,
+  renderExtra
 }: FormularioEntidadProps) {
+  const formulario = useForm<Record<string, unknown>>({
+    resolver: zodResolver(esquema as EsquemaResolver) as Resolver<Record<string, unknown>>,
+    defaultValues: valoresIniciales
+  });
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting }
-  } = useForm<Record<string, unknown>>({
-    resolver: zodResolver(esquema as EsquemaResolver) as Resolver<Record<string, unknown>>,
-    defaultValues: valoresIniciales
-  });
+  } = formulario;
 
   useEffect(() => {
     reset(valoresIniciales);
@@ -147,6 +150,7 @@ export function FormularioEntidad({
           );
         })}
       </div>
+      {renderExtra ? renderExtra(formulario) : null}
       <Boton type="submit" cargando={isSubmitting || enviando} className="w-full md:w-max">
         <Save className="h-4 w-4" />
         {textoBoton}

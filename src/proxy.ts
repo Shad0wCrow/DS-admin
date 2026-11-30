@@ -54,7 +54,7 @@ const RUTAS_PERMITIDAS_ADMIN = [
   "/liquidaciones",
   "/pagos",
   "/reportes",
-  "/perfil",
+  "/perfil"
 ];
 
 function esRutaPermitida(pathname: string, rol: string): boolean {

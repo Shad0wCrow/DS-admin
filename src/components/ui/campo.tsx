@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { unirClases } from "@/lib/utilidades/clases";
 
-const estiloControl =
+export const estiloControl =
   "w-full rounded-md border border-[var(--color-borde)] bg-[var(--color-panel)] px-3 text-sm text-[var(--color-texto)] outline-none transition placeholder:text-[var(--color-texto-secundario)] focus:border-[var(--color-borde-fuerte)]";
 
 type CampoProps = InputHTMLAttributes<HTMLInputElement> & {

@@ -3,14 +3,19 @@ import {
   actualizarRegistro,
   crearRegistro,
   desactivarRegistro,
-  listarRegistros
+  listarRegistros,
+  type OpcionesListado
 } from "@/lib/utilidades/crud-service";
 import type { BaseDatos, Curso } from "@/lib/supabase/tipos-base-datos";
 
-export function listarCursos(cliente: SupabaseClient<BaseDatos>) {
+export function listarCursos(
+  cliente: SupabaseClient<BaseDatos>,
+  opciones: OpcionesListado = {}
+) {
   return listarRegistros<Curso>(cliente, "cursos", {
     ordenarPor: "creado_en",
-    ascendente: false
+    ascendente: false,
+    ...opciones
   });
 }
 

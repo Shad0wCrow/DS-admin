@@ -10,13 +10,14 @@ import {
   desactivarCurso,
   listarCursos
 } from "@/features/cursos/services/curso-service";
+import type { OpcionesListado } from "@/lib/utilidades/crud-service";
 
-export function usarCursos() {
+export function usarCursos(opciones: OpcionesListado = {}) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
 
   const consulta = useQuery({
-    queryKey: ["cursos"],
-    queryFn: () => listarCursos(supabase)
+    queryKey: ["cursos", opciones],
+    queryFn: () => listarCursos(supabase, opciones)
   });
 
   return {

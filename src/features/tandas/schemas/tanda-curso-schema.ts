@@ -1,7 +1,11 @@
 import { z } from "zod";
-export const tandaCursoSchema = z.object({
-  tanda_id: z.string().uuid("Selecciona una tanda."),
+
+export const tandaAsignacionSchema = z.object({
   curso_id: z.string().uuid("Selecciona un curso."),
-  docente_id: z.string().uuid("Selecciona un docente.")
+  docente_id: z
+    .string()
+    .uuid("Selecciona un docente.")
+    .or(z.literal(""))
 });
-export type TandaCursoValores = z.infer<typeof tandaCursoSchema>;
+
+export type TandaAsignacionValores = z.infer<typeof tandaAsignacionSchema>;

@@ -18,5 +18,6 @@ export const valoresInicialesTanda = {
   nombre: "",
   fecha_inicio: "",
   fecha_fin: "",
-  estado: "PLANIFICADA"
+  estado: "PLANIFICADA",
+  asignaciones: []
 };

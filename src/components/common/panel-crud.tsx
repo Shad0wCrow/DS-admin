@@ -3,6 +3,7 @@
 import { Edit, Plus, Power, RotateCcw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import type { UseFormReturn } from "react-hook-form";
 import { EncabezadoPagina } from "@/components/common/encabezado-pagina";
 import { EstadoCarga } from "@/components/common/estado-carga";
 import { CampoFormulario, FormularioEntidad } from "@/components/common/formulario-entidad";
@@ -31,6 +32,8 @@ type PanelCrudProps<T extends { id: string }> = {
   esquemaCrear?: Parameters<typeof FormularioEntidad>[0]["esquema"];
   esquemaEditar?: Parameters<typeof FormularioEntidad>[0]["esquema"];
   valoresIniciales: Record<string, unknown>;
+  obtenerValoresEdicion?: (registro: T) => Record<string, unknown>;
+  renderCamposExtra?: (formulario: UseFormReturn<Record<string, unknown>>) => React.ReactNode;
   etiquetaCrear: string;
   crear: (valores: Record<string, unknown>) => Promise<{ error: string | null }>;
   actualizar: (id: string, valores: Record<string, unknown>) => Promise<{ error: string | null }>;
@@ -56,6 +59,8 @@ export function PanelCrud<T extends { id: string }>({
   esquemaCrear,
   esquemaEditar,
   valoresIniciales,
+  obtenerValoresEdicion,
+  renderCamposExtra,
   etiquetaCrear,
   crear,
   actualizar,
@@ -70,6 +75,7 @@ export function PanelCrud<T extends { id: string }>({
 
   const valoresEdicion = useMemo(() => {
     if (!registroActivo) return valoresIniciales;
+    if (obtenerValoresEdicion) return obtenerValoresEdicion(registroActivo);
 
     return campos.reduce<Record<string, unknown>>((acumulado, campo) => {
       if (campo.tipo === "archivo") {
@@ -79,7 +85,7 @@ export function PanelCrud<T extends { id: string }>({
       acumulado[campo.nombre] = (registroActivo as Record<string, unknown>)[campo.nombre] ?? "";
       return acumulado;
     }, {});
-  }, [campos, registroActivo, valoresIniciales]);
+  }, [campos, obtenerValoresEdicion, registroActivo, valoresIniciales]);
 
   async function manejarSubmit(valores: Record<string, unknown>) {
     const resultado = registroActivo
@@ -205,6 +211,7 @@ export function PanelCrud<T extends { id: string }>({
             valoresIniciales={valoresEdicion}
             textoBoton={registroActivo ? "Actualizar" : "Guardar"}
             onSubmit={manejarSubmit}
+            renderExtra={renderCamposExtra}
           />
         </Tarjeta>
       ) : null}

@@ -3,32 +3,23 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { crearClienteNavegador } from "@/lib/supabase/cliente";
-import { listarTandaCursos } from "@/features/tandas/services/tanda-service";
-import { crearRegistro, eliminarRegistro } from "@/lib/utilidades/crud-service";
-import type { TandaCurso } from "@/lib/supabase/tipos-base-datos";
+import {
+  listarTandaCursos,
+  quitarCursoDeTanda
+} from "@/features/tandas/services/tanda-curso-service";
 
 export function usarTandaCursos() {
   const supabase = useMemo(() => crearClienteNavegador(), []);
 
   const consulta = useQuery({
     queryKey: ["tanda-cursos"],
-    queryFn: () => listarTandaCursos(supabase, { ordenarPor: "id", ascendente: true })
+    queryFn: () => listarTandaCursos(supabase, { limite: 1000 })
   });
-
-  async function asignar(valores: Record<string, unknown>) {
-    return crearRegistro<TandaCurso>(supabase, "tanda_cursos", valores);
-  }
-
-  async function quitar(id: string) {
-    return eliminarRegistro(supabase, "tanda_cursos", id);
-  }
 
   return {
     registros: consulta.data?.datos ?? [],
-    datos: consulta.data?.datos ?? [],
     cargando: consulta.isLoading,
-    asignar,
-    quitar,
+    quitar: (id: string) => quitarCursoDeTanda(supabase, id),
     refrescar: () => void consulta.refetch()
   };
 }

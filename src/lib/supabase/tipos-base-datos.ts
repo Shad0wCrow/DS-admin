@@ -107,6 +107,7 @@ export type TandaCurso = {
   id: string;
   tanda_id: string;
   curso_id: string;
+  docente_id: string | null;
 };
 
 type Tabla<T> = {
