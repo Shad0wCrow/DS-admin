@@ -26,42 +26,38 @@ export function actualizarEstudiante(
   return actualizarRegistro<Estudiante>(cliente, "estudiantes", id, valores);
 }
 
+export type EstudianteBusqueda = Pick<
+  Estudiante,
+  "id" | "nombres" | "apellidos" | "correo" | "telefono"
+>;
+
+export async function buscarEstudiantes(
+  cliente: SupabaseClient<BaseDatos>,
+  busqueda: string
+): Promise<EstudianteBusqueda[]> {
+  const termino = busqueda.trim();
+  if (termino.length < 2) return [];
+
+  const patron = `%${termino}%`;
+  const { data } = await cliente
+    .from("estudiantes")
+    .select("id, nombres, apellidos, correo, telefono")
+    .or(
+      `nombres.ilike.${patron},apellidos.ilike.${patron},correo.ilike.${patron},telefono.ilike.${patron}`
+    )
+    .order("apellidos", { ascending: true })
+    .limit(15);
+
+  return (data ?? []) as EstudianteBusqueda[];
+}
+
+/** @deprecated Usar buscarEstudiantes para el combobox. */
 export async function buscarEstudiantesOpciones(
   cliente: SupabaseClient<BaseDatos>,
   busqueda: string
 ) {
-  if (!busqueda || busqueda.trim().length < 3) {
-    return [];
-  }
-
-  const termino = busqueda.trim();
-  const clienteCrud = cliente as unknown as {
-    from: (tabla: string) => {
-      select: (columnas: string) => {
-        or: (filtro: string) => {
-          limit: (
-            cantidad: number
-          ) => Promise<{
-            data: Array<{
-              id: string;
-              nombres: string;
-              apellidos: string;
-              correo: string | null;
-              telefono: string | null;
-            }> | null;
-          }>;
-        };
-      };
-    };
-  };
-
-  const { data } = await clienteCrud
-    .from("estudiantes")
-    .select("id, nombres, apellidos, correo, telefono")
-    .or(`nombres.ilike.%${termino}%,apellidos.ilike.%${termino}%,correo.ilike.%${termino}%,telefono.ilike.%${termino}%`)
-    .limit(15);
-
-  return (data ?? []).map((e) => ({
+  const estudiantes = await buscarEstudiantes(cliente, busqueda);
+  return estudiantes.map((e) => ({
     valor: e.id,
     etiqueta: `${e.nombres} ${e.apellidos}${e.correo ? ` - ${e.correo}` : ""}`
   }));

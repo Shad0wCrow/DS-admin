@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { crearClienteNavegador } from "@/lib/supabase/cliente";
 import {
   actualizarEstudiante,
-  buscarEstudiantesOpciones,
+  buscarEstudiantes,
   crearEstudiante,
   listarEstudiantes
 } from "@/features/estudiantes/services/estudiante-service";
@@ -30,16 +30,17 @@ export function usarEstudiantes() {
 
 export function usarBuscarEstudiantes(busqueda: string) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
+  const termino = busqueda.trim();
 
   const consulta = useQuery({
-    queryKey: ["estudiantes-busqueda", busqueda],
-    queryFn: () => buscarEstudiantesOpciones(supabase, busqueda),
-    enabled: busqueda.trim().length >= 3,
-    staleTime: 1000 * 60 * 5
+    queryKey: ["estudiantes-busqueda", termino],
+    queryFn: () => buscarEstudiantes(supabase, termino),
+    enabled: termino.length >= 2,
+    staleTime: 1000 * 60 * 2
   });
 
   return {
-    opciones: consulta.data ?? [],
+    estudiantes: consulta.data ?? [],
     cargando: consulta.isLoading
   };
 }

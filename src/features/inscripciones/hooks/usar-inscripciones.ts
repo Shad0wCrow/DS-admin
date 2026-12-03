@@ -12,7 +12,7 @@ export function usarInscripciones() {
   const supabase = useMemo(() => crearClienteNavegador(), []);
   const consulta = useQuery({
     queryKey: ["inscripciones"],
-    queryFn: () => listarInscripciones(supabase)
+    queryFn: () => listarInscripciones(supabase, { limite: 1000 })
   });
 
   return {
